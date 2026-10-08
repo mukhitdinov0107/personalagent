@@ -1,0 +1,149 @@
+@import "tailwindcss";
+
+/* The phone layout (§2.11, §3.9): under 768px wide, and a phone on its side, which is wider but
+   short and touch-first (coarse pointer, under 512px tall, under 960px wide). The width cap keeps
+   a tablet whose on-screen keyboard shrinks the layout (resizes-content) on the desktop layout
+   while typing. md is its exact complement, so md: and max-md: never both apply. usePhone's
+   PHONE_QUERY in src/lib/usePhone.ts is the same query for JS. */
+@custom-variant max-md {
+  @media (width < 48rem), (pointer: coarse) and (width < 60rem) and (height < 32rem) { @slot; }
+}
+@custom-variant md {
+  @media (width >= 48rem) and (not ((pointer: coarse) and (width < 60rem) and (height < 32rem))) { @slot; }
+}
+
+@theme {
+  /* Strict: only the tokens below exist. Default palette colors (white and black included)
+     and default text sizes do not resolve; transparent, current and inherit still do. */
+  --color-*: initial;  --text-*: initial;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI",
+               system-ui, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+
+  --text-caption: 11px; --text-caption--line-height: 14px; --text-caption--font-weight: 500; --text-caption--letter-spacing: 0.01em;
+  --text-meta: 12px;    --text-meta--line-height: 16px;
+  --text-ui: 13px;      --text-ui--line-height: 18px;
+  --text-body: 14px;    --text-body--line-height: 20px;
+  --text-heading: 15px; --text-heading--line-height: 20px; --text-heading--font-weight: 600; --text-heading--letter-spacing: -0.005em;
+  --text-reading: 15px; --text-reading--line-height: 24px;
+  --text-touch: 15px;   --text-touch--line-height: 22px;
+  --text-input-touch: 16px; --text-input-touch--line-height: 22px;
+  --text-title: 20px;   --text-title--line-height: 26px; --text-title--font-weight: 600; --text-title--letter-spacing: -0.012em;
+  --text-stat: 20px;    --text-stat--line-height: 24px;  --text-stat--font-weight: 500;  --text-stat--letter-spacing: -0.01em;
+  --text-display: 28px; --text-display--line-height: 34px; --text-display--font-weight: 600; --text-display--letter-spacing: -0.02em;
+
+  --ease-out: cubic-bezier(.23,1,.32,1);
+  --ease-in-out: cubic-bezier(.77,0,.175,1);
+  --ease-drawer: cubic-bezier(.32,.72,0,1);
+}
+
+:root {
+  color-scheme: light dark;
+  --canvas:#F3F3F1; --surface:#FFFFFF; --sunk:#F6F6F4; --field:#FFFFFF; --raised:#FFFFFF;
+  --hover:#F4F4F2; --selected:#ECECE9; --nav-hover:#EEEEEB; --nav-selected:#E4E4E1; --menu-selected:#ECECE9;
+  --token:#ECECE9;
+  --line:rgba(0,0,0,.08); --line-strong:#D9D9D7; --edge:#8A8983;
+  --fg:#1C1C1A; --fg-2:#4A4944; --fg-3:#65645E; --fg-4:#9C9B95;
+  --accent:#1C66C9; --accent-subtle:#E8EFFA; --accent-faint:#B0C9EC; --on-accent:#FFFFFF;
+  --good:#1C7A44; --good-subtle:#E9F4EC; --warn:#965A06; --warn-subtle:#FBF1E1;
+  --bad:#C1352B; --bad-subtle:#FCEBE9; --danger:#B4302A; --on-danger:#FFFFFF;
+  --primary:#1C1C1A; --on-primary:#FFFFFF;
+  --area-sea-bar:#1A8582;    --area-sea-fill:#E2F2F1;    --area-sea-text:#0B5250;
+  --area-copper-bar:#BE6716; --area-copper-fill:#FBEDDF; --area-copper-text:#743C08;
+  --area-violet-bar:#7A5BC1; --area-violet-fill:#EFEAF9; --area-violet-text:#46307F;
+  --area-rose-bar:#BF4470;   --area-rose-fill:#FAE7EE;   --area-rose-text:#782140;
+  --area-moss-bar:#5B8628;   --area-moss-fill:#ECF3E2;   --area-moss-text:#375415;
+  --area-slate-bar:#787772;  --area-slate-fill:#EFEFED;  --area-slate-text:#474641;
+  --chart-ink:#3A3936; --heat-1:#E3E3E0; --heat-2:#BDBCB7; --heat-3:#8A8984; --heat-4:#4A4944;
+  --grid-hour:#ECECEA; --grid-half:#F5F5F3; --weekend:#FAFAF9;
+  --sh-now:0 0 0 1px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04);
+  --sh-pop:0 0 0 1px rgba(0,0,0,.06),0 8px 24px rgba(0,0,0,.08),0 2px 6px rgba(0,0,0,.05);
+  --sh-dialog:0 0 0 1px rgba(0,0,0,.06),0 24px 64px rgba(0,0,0,.14);
+  --scrim:rgba(20,20,18,.28);
+  --ring-gap: var(--surface);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --canvas:#141413; --surface:#1A1A19; --sunk:#1F1F1E; --field:#1F1F1E; --raised:#232322;
+    --hover:#222221; --selected:#2A2A28; --nav-hover:#1C1C1B; --nav-selected:#252523; --menu-selected:#2C2C2A;
+    --token:#3A3A39;
+    --line:rgba(255,255,255,.08); --line-strong:#3A3A39; --edge:#706F69;
+    --fg:#EDEDEA; --fg-2:#B4B3AD; --fg-3:#9A9993; --fg-4:#6B6A64;
+    --accent:#5CA4F5; --accent-subtle:#232D38; --accent-faint:#314A66; --on-accent:#141413;
+    --good:#5DBE83; --good-subtle:#233128; --warn:#E3A646; --warn-subtle:#362E1F;
+    --bad:#F06C64; --bad-subtle:#382524; --danger:#B4302A; --on-danger:#FFFFFF;
+    --primary:#EDEDEA; --on-primary:#141413;
+    --area-sea-bar:#46B3B0;    --area-sea-fill:#1D3332;    --area-sea-text:#A3DBD8;
+    --area-copper-bar:#E0954E; --area-copper-fill:#3A2C1F; --area-copper-text:#F2C69D;
+    --area-violet-bar:#A68DE2; --area-violet-fill:#2D283C; --area-violet-text:#D3C6F2;
+    --area-rose-bar:#E07396;   --area-rose-fill:#3B2530;   --area-rose-text:#F2B6C8;
+    --area-moss-bar:#8FB357;   --area-moss-fill:#283120;   --area-moss-text:#C8DEA2;
+    --area-slate-bar:#8F8E88;  --area-slate-fill:#2A2A28;  --area-slate-text:#C6C5BF;
+    --chart-ink:#CFCEC8; --heat-1:#3A3A38; --heat-2:#5E5E5B; --heat-3:#8E8D88; --heat-4:#C9C8C3;
+    --grid-hour:#2A2A29; --grid-half:#222221; --weekend:#1D1D1C;
+    --sh-now:0 0 #0000; /* no lift in dark; not "none", which would void the ring it composes with */
+    --sh-pop:0 0 0 1px rgba(255,255,255,.10),0 8px 24px rgba(0,0,0,.45),0 2px 6px rgba(0,0,0,.30);
+    --sh-dialog:0 0 0 1px rgba(255,255,255,.10),0 24px 64px rgba(0,0,0,.55);
+    --scrim:rgba(0,0,0,.55);
+  }
+}
+
+@theme inline {
+  --color-canvas:var(--canvas); --color-surface:var(--surface); --color-sunk:var(--sunk);
+  --color-field:var(--field); --color-raised:var(--raised);
+  --color-hover:var(--hover); --color-selected:var(--selected); --color-nav-hover:var(--nav-hover);
+  --color-nav-selected:var(--nav-selected); --color-menu-selected:var(--menu-selected);
+  --color-token:var(--token);
+  --color-line:var(--line); --color-line-strong:var(--line-strong); --color-edge:var(--edge);
+  --color-fg:var(--fg); --color-fg-2:var(--fg-2); --color-fg-3:var(--fg-3); --color-fg-4:var(--fg-4);
+  --color-accent:var(--accent); --color-accent-subtle:var(--accent-subtle);
+  --color-accent-faint:var(--accent-faint); --color-on-accent:var(--on-accent);
+  --color-good:var(--good); --color-good-subtle:var(--good-subtle);
+  --color-warn:var(--warn); --color-warn-subtle:var(--warn-subtle);
+  --color-bad:var(--bad); --color-bad-subtle:var(--bad-subtle);
+  --color-danger:var(--danger); --color-on-danger:var(--on-danger);
+  --color-primary:var(--primary); --color-on-primary:var(--on-primary);
+  --color-area-sea-bar:var(--area-sea-bar); --color-area-sea-fill:var(--area-sea-fill); --color-area-sea-text:var(--area-sea-text);
+  --color-area-copper-bar:var(--area-copper-bar); --color-area-copper-fill:var(--area-copper-fill); --color-area-copper-text:var(--area-copper-text);
+  --color-area-violet-bar:var(--area-violet-bar); --color-area-violet-fill:var(--area-violet-fill); --color-area-violet-text:var(--area-violet-text);
+  --color-area-rose-bar:var(--area-rose-bar); --color-area-rose-fill:var(--area-rose-fill); --color-area-rose-text:var(--area-rose-text);
+  --color-area-moss-bar:var(--area-moss-bar); --color-area-moss-fill:var(--area-moss-fill); --color-area-moss-text:var(--area-moss-text);
+  --color-area-slate-bar:var(--area-slate-bar); --color-area-slate-fill:var(--area-slate-fill); --color-area-slate-text:var(--area-slate-text);
+  --color-chart-ink:var(--chart-ink);
+  --color-heat-1:var(--heat-1); --color-heat-2:var(--heat-2); --color-heat-3:var(--heat-3); --color-heat-4:var(--heat-4);
+  --color-grid-hour:var(--grid-hour); --color-grid-half:var(--grid-half); --color-weekend:var(--weekend);
+  --shadow-now:var(--sh-now); --shadow-pop:var(--sh-pop); --shadow-dialog:var(--sh-dialog);
+}
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; }
+  /* The shell is one 100dvh window whose pane is the only scroller (§3.1), so the document never
+     rubber-bands or takes over a scroll chained out of the pane. */
+  html, body { overscroll-behavior: none; }
+  body {
+    background: var(--canvas); color: var(--fg); font-family: var(--font-sans);
+    font-size: 13px; line-height: 18px; font-synthesis: none;
+    -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+  }
+  ::selection { background: var(--accent-subtle); color: var(--fg); }
+  input, textarea { caret-color: var(--accent); }
+  time, td, [data-num] { font-variant-numeric: tabular-nums lining-nums; }
+}
+
+@utility tabular { font-variant-numeric: tabular-nums lining-nums; }
+/* The focus ring (§2.2 item 5) is an outline, so it sits beside a control's ring, inset ring
+   and shadow instead of replacing them, and survives forced-colors mode. The 2px offset gap
+   shows whatever plane is behind the control. */
+@utility focus-ring {
+  outline: none;
+  &:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+}
+@utility focus-ring-inset {
+  outline: none;
+  &:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+}
+@utility scroll-region {
+  overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable;
+  scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent;
+}
